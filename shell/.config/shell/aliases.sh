@@ -19,11 +19,19 @@ fi
 
 # Upload clipboard image to remote host (macOS local only)
 if [[ "$(uname -s)" == "Darwin" && -z "${SSH_CONNECTION-}" ]]; then
-    img2() {
+    img2() (
         local host="${1:-${DOTFILES_IMG_HOST-}}" dir="${2:-/tmp}"
-        local tmp src ext remote w h rc=1
-        [[ -n "$host" ]] || { printf 'usage: img2 <host> [remote_dir]\n' >&2; return 1; }
-        tmp="$(mktemp -d)" || return 1
+        local tmp src ext remote qdir t0 elapsed
+        [[ -n "$host" ]] || { printf 'usage: img2 <host> [remote_dir]\n' >&2; exit 1; }
+
+        if [[ -n "${ZSH_VERSION-}" ]] && zmodload zsh/datetime 2>/dev/null; then
+            t0="$EPOCHREALTIME"
+        else
+            t0="$SECONDS"
+        fi
+
+        tmp="$(mktemp -d)" || exit 1
+        trap 'command rm -rf -- "$tmp"' EXIT
 
         if osascript -e 'clipboard info' 2>/dev/null | grep -Fq '«class furl»'; then
             src="$(osascript -e 'POSIX path of (the clipboard as «class furl»)' 2>/dev/null || true)"
@@ -31,34 +39,29 @@ if [[ "$(uname -s)" == "Darwin" && -z "${SSH_CONNECTION-}" ]]; then
             case "$ext" in
                 png|jpg|jpeg|webp|gif) [[ -f "$src" ]] ;;
                 *) false ;;
-            esac || { printf 'error: clipboard file is not an image: %s\n' "$src" >&2; command rm -rf "$tmp"; return 1; }
+            esac || { printf 'error: clipboard file is not an image: %s\n' "$src" >&2; exit 1; }
         else
-            command -v pngpaste >/dev/null 2>&1 || { printf 'error: pngpaste not found\n' >&2; command rm -rf "$tmp"; return 1; }
+            command -v pngpaste >/dev/null 2>&1 || { printf 'error: pngpaste not found\n' >&2; exit 1; }
             ext="png"; src="${tmp}/clip.png"
-            pngpaste "$src" || { command rm -rf "$tmp"; return 1; }
+            pngpaste "$src" || exit 1
         fi
 
-        if [[ "$ext" == "png" || "$ext" == "jpg" || "$ext" == "jpeg" ]] && command -v sips >/dev/null 2>&1; then
-            read -r w h <<EOF
-$(sips -g pixelWidth -g pixelHeight "$src" 2>/dev/null | awk '/pixelWidth:/{w=$2} /pixelHeight:/{h=$2} END{if(w~/^[0-9]+$/ && h~/^[0-9]+$/) print w, h}')
-EOF
-            local -a sips_opts=(-s format jpeg -s formatOptions 85)
-            [[ -n "$w" && -n "$h" ]] && (( w > 2048 || h > 2048 )) && sips_opts=(-Z 2048 "${sips_opts[@]}")
-            sips "${sips_opts[@]}" "$src" --out "${tmp}/out.jpg" >/dev/null 2>&1 || true
-            if [[ -s "${tmp}/out.jpg" ]] && (( $(wc -c < "${tmp}/out.jpg") < $(wc -c < "$src") )); then
-                src="${tmp}/out.jpg"; ext="jpg"
-            fi
-        fi
+        qdir="'$(printf '%s' "${dir%/}" | sed "s/'/'\\\\''/g")'"
+        remote="$(ssh -T "$host" "umask 077 && d=\$(mktemp -d ${qdir}/img2.XXXXXX) && f=\"\$d/image.${ext}\" && cat > \"\$f\" && printf '%s' \"\$f\"" < "$src")" || exit 1
 
-        remote="${dir%/}/clip_$(date +%Y%m%d_%H%M%S).${ext}"
-        if scp -q "$src" "${host}:${remote}"; then
-            printf '%s' "$remote" | pbcopy
-            printf 'copied: %s\n' "$remote"
-            rc=0
+        printf '%s' "$remote" | pbcopy || {
+            printf 'error: clipboard write failed\n' >&2
+            printf 'uploaded: %s\n' "$remote" >&2
+            exit 1
+        }
+
+        if [[ -n "${ZSH_VERSION-}" && "$t0" == *.* ]]; then
+            elapsed="$(awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.2fs", b - a }')"
+        else
+            elapsed="$(( SECONDS - t0 ))s"
         fi
-        command rm -rf "$tmp"
-        return "$rc"
-    }
+        printf 'copied: %s (%s)\n' "$remote" "$elapsed"
+    )
 
     if [[ -n "${ZSH_VERSION-}" ]] && command -v compdef >/dev/null 2>&1; then
         _img2() {
