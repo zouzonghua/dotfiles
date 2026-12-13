@@ -44,7 +44,7 @@ endif
 
 " appearance
 set number
-set colorcolumn=80
+"set colorcolumn=80
 set nowrap
 set showcmd
 set showmode
