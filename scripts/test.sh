@@ -155,9 +155,14 @@ run_make "$signing_home" uninstall
 cmp -s "${signing_home}/.config/git/allowed_signers" "${tmp_dir}/modified-signers.before"
 [[ ! -e "${signing_home}/.local/state/dotfiles/allowed_signers.generated" ]]
 
-# Installed tmux configuration must load successfully.
-tmux_socket="dotfiles-test-$$"
-HOME="$scoped_home" tmux -L "$tmux_socket" -f "${scoped_home}/.config/tmux/tmux.conf" new-session -d -s dotfiles-test
-HOME="$scoped_home" tmux -L "$tmux_socket" kill-server
+# Explicitly source the installed config: detached startup can hide errors.
+(
+	export HOME="$scoped_home"
+	unset TMUX
+	tmux_socket="dotfiles-test-$$"
+	tmux -L "$tmux_socket" -f /dev/null new-session -d -s dotfiles-test
+	trap 'tmux -L "$tmux_socket" kill-server' EXIT
+	tmux -L "$tmux_socket" source-file "${HOME}/.config/tmux/tmux.conf"
+)
 
 printf 'all tests passed\n'
