@@ -2,7 +2,7 @@
     defaultBranch = main
 
 [pull]
-	rebase = true
+    rebase = true
 
 [push]
     autoSetupRemote = true
@@ -11,12 +11,13 @@
     prune = true
 
 [commit]
-	gpgsign = false
+    gpgsign = false
+
+[gpg]
+    format = ssh
 
 [includeIf "gitdir:~/work/"]
     path = ~/.config/git/work.identity
 
 [includeIf "gitdir:~/personal/"]
     path = ~/.config/git/personal.identity
-[gpg]
-	format = ssh
