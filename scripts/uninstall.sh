@@ -4,9 +4,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${script_dir}/lib/shell-block.sh"
-allowed_signers="${HOME}/.config/git/allowed_signers"
 state_dir="${HOME}/.local/state/dotfiles"
-state_file="${state_dir}/allowed_signers.generated"
 
 cleanup_block() {
 	local file="$1"
@@ -31,19 +29,6 @@ cleanup_block() {
 	rm -f "$state_file"
 }
 
-cleanup_allowed_signers() {
-	[[ -f "$state_file" ]] || return 0
-
-	if [[ -f "$allowed_signers" ]] && cmp -s "$allowed_signers" "$state_file"; then
-		rm -f "$allowed_signers"
-	elif [[ -e "$allowed_signers" || -L "$allowed_signers" ]]; then
-		printf 'warning: preserving modified %s\n' "$allowed_signers" >&2
-	fi
-
-	rm -f "$state_file"
-	rmdir "$state_dir" 2>/dev/null || true
-}
-
 for rc in "${HOME}/.zshrc" "${HOME}/.bashrc"; do
 	validate_block "$rc"
 done
@@ -54,7 +39,6 @@ fi
 
 cleanup_block "${HOME}/.zshrc"
 cleanup_block "${HOME}/.bashrc"
-cleanup_allowed_signers
 rmdir "$state_dir" 2>/dev/null || true
 
 printf 'uninstall cleanup complete\n'

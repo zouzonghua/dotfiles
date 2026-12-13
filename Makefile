@@ -31,7 +31,7 @@ help:
 	@echo "  install    Install; fail safely on conflicts"
 	@echo "  desktop    Install all CLI + GUI packages"
 	@echo "  dry-run    Validate installation without changing HOME"
-	@echo "  setup      Run post-install configuration (Git, SSH, Shell)"
+	@echo "  setup      Run post-install configuration (SSH, Shell)"
 	@echo "  check      Verify required dependencies"
 	@echo "  test       Run isolated installation tests"
 	@echo "  uninstall  Remove symlinks and cleanup configurations"

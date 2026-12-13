@@ -20,15 +20,5 @@ for package in "$@"; do
 done
 bash "${script_dir}/setup.sh" --check "$@"
 
-for package in "$@"; do
-	if [[ "$package" == "git" ]] &&
-		[[ -e "${HOME}/.config/git/allowed_signers" || -L "${HOME}/.config/git/allowed_signers" ]] &&
-		[[ ! -f "${HOME}/.config/git/personal.identity" && ! -f "${HOME}/.config/git/work.identity" ]] &&
-		[[ ! -f "${HOME}/.local/state/dotfiles/allowed_signers.generated" ]]; then
-		printf 'error: refusing to overwrite unowned %s\n' "${HOME}/.config/git/allowed_signers" >&2
-		exit 1
-	fi
-done
-
 # Validate the complete Stow transaction before changing anything under HOME.
 stow --simulate --verbose --restow --no-folding -t "$HOME" "$@"

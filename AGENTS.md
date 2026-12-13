@@ -26,7 +26,7 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 
 | Module | Destination |
 |--------|-------------|
-| `git/` | `~/.config/git/` (config and identity files; `allowed_signers` is generated) |
+| `git/` | `~/.config/git/` (config and identity files) |
 | `shell/` | `~/.config/shell/` (init.sh, aliases.sh, prompt.sh, history.sh) |
 | `ssh/` | `~/.ssh/config` |
 | `tmux/` | `~/.config/tmux/` |
@@ -45,7 +45,6 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 ### `scripts/setup.sh` — what it does
 
 - **Shell init injection**: Appends a validated `# BEGIN ZOUZONGHUA DOTFILES … # END ZOUZONGHUA DOTFILES` block to `~/.zshrc` and `~/.bashrc` that sources `~/.config/shell/init.sh`.
-- **Git signing**: Generates `~/.config/git/allowed_signers` without overwriting unowned user content.
 - **SSH permissions**: Enforces `700` on `~/.ssh/` and `600` on `config`/`config.local`.
 
 ### Git identity switching
