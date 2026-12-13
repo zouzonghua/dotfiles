@@ -33,6 +33,7 @@ set list
 set noerrorbells
 set encoding=utf-8
 set hidden
+set autoread
 
 " persist undo history across Vim sessions
 if has('persistent_undo')
@@ -43,9 +44,8 @@ endif
 
 " appearance
 set number
-set textwidth=80
 set colorcolumn=80
-set wrap
+set nowrap
 set showcmd
 set showmode
 colorscheme default
