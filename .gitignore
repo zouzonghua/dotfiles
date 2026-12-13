@@ -2,6 +2,7 @@
 .DS_Store
 ssh/id_*
 ssh/.ssh/id_*
+!ssh/.ssh/id_*.pub
 ssh/known_hosts
 
 # AI tool runtime state and credentials
