@@ -41,7 +41,7 @@ setup_ssh_permissions() {
 		chmod 700 "${HOME}/.ssh"
 	fi
 
-	for config_file in "${HOME}/.ssh/config" "${HOME}/.ssh/config.local"; do
+	for config_file in "${HOME}/.ssh/config" "${HOME}/.ssh/config.local" "${HOME}/.ssh/"*.pub; do
 		if [[ -f "$config_file" ]]; then
 			chmod 600 "$config_file"
 		fi
