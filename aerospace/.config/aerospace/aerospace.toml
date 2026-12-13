@@ -15,8 +15,7 @@ persistent-workspaces = ["1", "2", "3", "4", "5"]
     preset = 'qwerty'
 
 [mode.main.binding]
-    alt-enter = '''exec-and-forget open -a Kitty'''
-    alt-backtick = '''exec-and-forget sh -lc 'cd "$HOME" && kitten quick-access-terminal' '''
+    alt-enter = '''exec-and-forget open -a Ghostty'''
     alt-minus = 'layout tiles horizontal vertical'
     alt-equal = 'layout accordion horizontal vertical'
 
