@@ -6,7 +6,7 @@ PROFILE := desktop
 endif
 
 PACKAGES_CLI := git shell ssh tmux vim nvim gemini codex pi
-PACKAGES_GUI := kitty
+PACKAGES_GUI := kitty ghostty
 PACKAGES_DARWIN := aerospace karabiner
 PACKAGES := $(PACKAGES_CLI)
 
