@@ -55,7 +55,11 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 ### SSH Agent forwarding (Last Login)
 
 - Local macOS clients use Bitwarden (`~/.bitwarden-ssh-agent.sock`) via `ssh/.ssh/config` and `shell/.config/shell/init.sh`.
-- Remote interactive SSH logins (`SSH_TTY` non-empty) update `~/.ssh/ssh_auth_sock` in `ssh/.ssh/rc`; `shell/.config/shell/init.sh` points remote `SSH_AUTH_SOCK` to `~/.ssh/ssh_auth_sock`.
+- Remote interactive SSH logins (`SSH_TTY` non-empty) update `~/.ssh/ssh_auth_sock` in `ssh/.ssh/rc`; interactive shells (`case "$-" in *i*)`) in `shell/.config/shell/init.sh` point remote `SSH_AUTH_SOCK` to `~/.ssh/ssh_auth_sock`.
+- **Constraints**:
+  - Last qualifying interactive SSH login determines the active agent; all remote interactive shells share it.
+  - No automatic fallback when the active client disconnects; the next qualifying login restores it.
+  - `tmux` does not manage `SSH_AUTH_SOCK`; Git uses `gh` HTTPS auth and does not depend on SSH commit signing.
 
 ## Git commit convention
 

@@ -137,7 +137,7 @@ run_make "$misplaced_home" uninstall
 	tmux -L "$tmux_socket" source-file "${HOME}/.config/tmux/tmux.conf"
 )
 
-# Verify SSH Agent Last Login behavior across ssh/.ssh/rc and shell/.config/shell/init.sh.
+# SSH Agent Socket Binding Unit Tests (path selection and symlink updates, not agent protocol).
 sh -n "${repo_root}/ssh/.ssh/rc"
 agent_home="${tmp_dir}/agent-home"
 mkdir -p "${agent_home}/.ssh"
@@ -165,18 +165,33 @@ for p in sys.argv[1:]:
 	HOME="$agent_home" SSH_TTY="/dev/pts/1" SSH_AUTH_SOCK="$sock_b" sh "${repo_root}/ssh/.ssh/rc" </dev/null
 	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_b" ]]
 
-	# Subsequent non-interactive commands must preserve the latest interactive socket.
+	# Subsequent non-interactive commands or logins without an agent must preserve the active socket.
 	HOME="$agent_home" SSH_TTY="" SSH_AUTH_SOCK="$sock_a" sh "${repo_root}/ssh/.ssh/rc" </dev/null
 	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_b" ]]
 
-	# Shell init must select local Bitwarden vs remote fixed symlink.
+	HOME="$agent_home" SSH_TTY="/dev/pts/2" SSH_AUTH_SOCK="" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_b" ]]
+
+	# A broken symlink target must recover on the next qualifying interactive login.
+	rm -f "$sock_b"
+	[[ -L "${agent_home}/.ssh/ssh_auth_sock" ]]
+	HOME="$agent_home" SSH_TTY="/dev/pts/3" SSH_AUTH_SOCK="$sock_a" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_a" ]]
+
+	# Non-interactive shells must leave SSH_AUTH_SOCK untouched.
+	non_interactive_sock="$(
+		HOME="$agent_home" bash -c 'export SSH_CONNECTION="1.2.3.4 1000 5.6.7.8 22"; export SSH_AUTH_SOCK="$2"; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh" "$sock_a"
+	)"
+	[[ "$non_interactive_sock" == "$sock_a" ]]
+
+	# Interactive shells must select local Bitwarden vs remote fixed symlink.
 	local_sock="$(
-		HOME="$agent_home" bash -c 'unset SSH_CONNECTION SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
+		HOME="$agent_home" bash -ic 'unset SSH_CONNECTION SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
 	)"
 	[[ "$local_sock" == "$sock_bw" ]]
 
 	remote_sock="$(
-		HOME="$agent_home" bash -c 'export SSH_CONNECTION="1.2.3.4 1000 5.6.7.8 22"; unset SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
+		HOME="$agent_home" bash -ic 'export SSH_CONNECTION="1.2.3.4 1000 5.6.7.8 22"; unset SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
 	)"
 	[[ "$remote_sock" == "${agent_home}/.ssh/ssh_auth_sock" ]]
 fi

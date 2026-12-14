@@ -1,9 +1,11 @@
 *.bak
 .DS_Store
-ssh/id_*
-ssh/.ssh/id_*
-!ssh/.ssh/id_*.pub
-ssh/known_hosts
+# SSH local configuration and runtime state
+/ssh/.ssh/config.local
+/ssh/.ssh/id_*
+/ssh/.ssh/known_hosts*
+/ssh/.ssh/authorized_keys
+/ssh/.ssh/ssh_auth_sock
 
 # AI tool runtime state and credentials
 codex/.codex/auth.json
