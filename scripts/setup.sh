@@ -60,6 +60,24 @@ setup_shell_init() {
 	done
 }
 
+setup_macos_fonts() {
+	local src_dir="/System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts"
+	local dst_dir="${HOME}/Library/Fonts"
+	local font target
+
+	[[ "$(uname -s)" == "Darwin" ]] || return 0
+	[[ -d "$src_dir" ]] || return 0
+
+	mkdir -p "$dst_dir"
+	for font in "${src_dir}"/SF-Mono-*.otf; do
+		[[ -f "$font" ]] || continue
+		target="${dst_dir}/$(basename "$font")"
+		if [[ ! -f "$target" ]] || ! cmp -s "$font" "$target"; then
+			cp "$font" "$target"
+		fi
+	done
+}
+
 check_only=0
 if [[ "${1-}" == "--check" ]]; then
 	check_only=1
@@ -89,4 +107,5 @@ fi
 
 should_setup ssh && setup_ssh_permissions
 should_setup shell && setup_shell_init
+should_setup ghostty && setup_macos_fonts
 exit 0
