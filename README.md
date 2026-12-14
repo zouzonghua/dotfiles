@@ -9,7 +9,8 @@ Personal configuration files managed with **GNU Stow**.
 - Neovim 0.12+ (optional)
 - Node.js and `npx` for Markdown Preview (optional)
 - ripgrep (`rg`) for Telescope text search (optional)
-- Personal/work SSH key pairs matching `git/.config/git/*.identity`（可按需配置）
+- GitHub CLI (`gh`) for HTTPS authentication (`gh auth login -p https && gh auth setup-git`)
+- Personal SSH key pair (`~/.ssh/id_ed25519_personal.pub`) for server access and personal Git commit signing
 
 ## Bootstrap
 
@@ -28,9 +29,6 @@ Personal configuration files managed with **GNU Stow**.
    cd ~/personal/dotfiles
    make dry-run  # Check conflicts without changing HOME
    make install  # Fail safely on conflicts
-   
-   # Set SSH remote
-   git remote set-url origin git@github.com:zouzonghua/dotfiles.git
    ```
 
 Installation fails safely when a managed path conflicts. Resolve the reported path explicitly, then rerun the command.

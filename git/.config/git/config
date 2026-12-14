@@ -21,3 +21,10 @@
 
 [includeIf "gitdir:~/personal/"]
     path = ~/.config/git/personal.identity
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
