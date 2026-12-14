@@ -112,7 +112,7 @@ if HOME="$modified_home" bash "${repo_root}/scripts/uninstall.sh" --check >/dev/
 fi
 cmp -s "${modified_home}/.bashrc" "${tmp_dir}/modified-bashrc.before"
 
-# Valid managed blocks outside the required tail position must fail safely.
+# Valid managed blocks followed by user content (e.g., pnpm/nvm) must succeed and uninstall cleanly.
 misplaced_home="${tmp_dir}/misplaced-home"
 mkdir -p "$misplaced_home"
 printf '%s\n%s\n%s\n%s\n' \
@@ -122,8 +122,10 @@ printf '%s\n%s\n%s\n%s\n' \
 	'export USER_CONTENT=1' > "${misplaced_home}/.zshrc"
 : > "${misplaced_home}/.bashrc"
 cp "${misplaced_home}/.zshrc" "${tmp_dir}/misplaced-zshrc.before"
-expect_make_failure "$misplaced_home" shell
+run_make "$misplaced_home" shell
 cmp -s "${misplaced_home}/.zshrc" "${tmp_dir}/misplaced-zshrc.before"
+run_make "$misplaced_home" uninstall
+[[ "$(cat "${misplaced_home}/.zshrc")" == "export USER_CONTENT=1" ]]
 
 # Explicitly source the installed config: detached startup can hide errors.
 (

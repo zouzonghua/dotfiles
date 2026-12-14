@@ -11,7 +11,7 @@ ensure_block() {
 	local tmp_file state_dir state_file last_byte
 	touch "$file"
 
-	if [[ "$(tail -n 3 "$file")" == "$(printf '%s\n%s\n%s' "$block_start" "$content" "$block_end")" ]]; then
+	if grep -Fqx "$block_start" "$file"; then
 		return 0
 	fi
 
