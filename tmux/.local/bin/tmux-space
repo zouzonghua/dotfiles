@@ -1,0 +1,76 @@
+#!/bin/sh
+set -eu
+
+case "${1:-}" in
+    work|home)
+        session=$1
+        ;;
+    *)
+        printf 'Usage: %s {work|home}\n' "${0##*/}" >&2
+        exit 2
+        ;;
+esac
+
+if ! tmux has-session -t "=$session" 2>/dev/null; then
+    case "$session" in
+        work)
+            root=${WORK_ROOT:-"$HOME/work"}
+
+            set -- svc "${SVC_DIR:-$root}" \
+                   web "${WEB_DIR:-$root}" \
+                   app "${APP_DIR:-$root}" \
+                   ops "${OPS_DIR:-$root}"
+            ;;
+        home)
+            root=${HOME_ROOT:-"$HOME/personal"}
+
+            set -- lab  "${LAB_DIR:-$root}" \
+                   note "${NOTE_DIR:-$root}" \
+                   fin  "${FIN_DIR:-$root}" \
+                   env  "${ENV_DIR:-$root}"
+            ;;
+    esac
+
+    set -- "$@" misc "${MISC_DIR:-$HOME}"
+
+    # Validate working directories before creating the session.
+    (
+        while [ "$#" -gt 0 ]; do
+            if [ ! -d "$2" ]; then
+                printf 'Directory not found (%s): %s\n' "$1" "$2" >&2
+                exit 1
+            fi
+            shift 2
+        done
+    )
+
+    # Create session and first window.
+    tmux new-session -d -s "$session" -n "$1" -c "$2"
+    tmux set-option -t "$session" base-index 1
+
+    first=$(tmux display-message -p -t "=$session:" '#{window_index}')
+
+    if [ "$first" != 1 ]; then
+        tmux move-window -s "=$session:$first" -t "=$session:1"
+    fi
+
+    shift 2
+
+    # Create remaining windows.
+    index=2
+
+    while [ "$#" -gt 0 ]; do
+        tmux new-window -d -t "=$session:$index" -n "$1" -c "$2"
+        index=$((index + 1))
+        shift 2
+    done
+
+    tmux select-window -t "=$session:1"
+fi
+
+# Attach or switch to the session.
+if [ -n "${TMUX:-}" ]; then
+    exec tmux switch-client -t "=$session"
+fi
+
+exec tmux attach-session -t "=$session"

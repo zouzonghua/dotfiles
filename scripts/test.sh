@@ -196,4 +196,39 @@ for p in sys.argv[1:]:
 	[[ "$remote_sock" == "${agent_home}/.ssh/ssh_auth_sock" ]]
 fi
 
+# Verify tmux-space installation, PATH integration, and session creation.
+sh -n "${repo_root}/tmux/.local/bin/tmux-space"
+[[ -x "${scoped_home}/.local/bin/tmux-space" ]]
+path_with_local_bin="$(
+	HOME="$scoped_home" bash -c 'PATH="/usr/bin:/bin"; source "$1"; printf "%s" "$PATH"' _ "${repo_root}/shell/.config/shell/init.sh"
+)"
+[[ ":${path_with_local_bin}:" == *":${scoped_home}/.local/bin:"* ]]
+
+space_home="${tmp_dir}/space-home"
+mkdir -p "${space_home}/personal"
+(
+	export HOME="$space_home"
+	unset TMUX
+	space_tmux_tmp="${tmp_dir}/space-tmux"
+	mkdir -p "$space_tmux_tmp"
+	chmod 700 "$space_tmux_tmp"
+	export TMUX_TMPDIR="$space_tmux_tmp"
+	trap 'tmux kill-server >/dev/null 2>&1 || true' EXIT
+
+	if "${repo_root}/tmux/.local/bin/tmux-space" invalid >/dev/null 2>&1; then
+		printf 'error: tmux-space accepted invalid session name\n' >&2
+		exit 1
+	fi
+	if "${repo_root}/tmux/.local/bin/tmux-space" work >/dev/null 2>&1; then
+		printf 'error: tmux-space succeeded with missing work directory\n' >&2
+		exit 1
+	fi
+
+	# attach-session fails without a TTY after creating the session; verify created windows.
+	"${repo_root}/tmux/.local/bin/tmux-space" home >/dev/null 2>&1 || true
+	windows="$(tmux list-windows -t '=home' -F '#{window_index}:#{window_name}')"
+	expected_windows="$(printf '1:lab\n2:note\n3:fin\n4:env\n5:misc')"
+	[[ "$windows" == "$expected_windows" ]]
+)
+
 printf 'all tests passed\n'

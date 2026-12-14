@@ -1,6 +1,12 @@
 # shell/init.sh
 #
 # Single entry point for shell customizations managed by this repo.
+case ":${PATH}:" in
+  *:"${HOME}/.local/bin":*) ;;
+  *) [ -d "${HOME}/.local/bin" ] && PATH="${HOME}/.local/bin:${PATH}" ;;
+esac
+export PATH
+
 # SSH Agent (interactive shells only, to avoid overriding forwarded sockets before ~/.ssh/rc)
 case "$-" in
   *i*)
