@@ -13,6 +13,7 @@ shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 # Keyboard
 macos-option-as-alt = left
 keybind = global:alt+grave_accent=toggle_quick_terminal
+keybind = ctrl+right_bracket=text:\x1d
 
 # Behavior
 confirm-close-surface = false
