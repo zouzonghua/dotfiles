@@ -10,12 +10,6 @@
 [fetch]
     prune = true
 
-[commit]
-    gpgsign = false
-
-[gpg]
-    format = ssh
-
 [includeIf "gitdir:~/work/"]
     path = ~/.config/git/work.identity
 
