@@ -2,8 +2,8 @@
 theme = light:GitHub Light Default,dark:Dark Modern
 
 # Window
-background-opacity = 0.9
-background-blur-radius = 20
+#background-opacity = 0.9
+#background-blur-radius = 20
 
 # Cursor
 cursor-style = block
