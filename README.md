@@ -10,7 +10,7 @@ Personal configuration files managed with **GNU Stow**.
 - Node.js and `npx` for Markdown Preview (optional)
 - ripgrep (`rg`) for Telescope text search (optional)
 - GitHub CLI (`gh`) for HTTPS authentication (`gh auth login -p https && gh auth setup-git`)
-- Personal SSH key pair (`~/.ssh/id_ed25519_personal.pub`) for server access and personal Git commit signing
+- Bitwarden SSH Agent (optional, for SSH authentication and remote agent forwarding via `~/.bitwarden-ssh-agent.sock`)
 
 ## Bootstrap
 

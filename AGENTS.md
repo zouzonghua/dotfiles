@@ -10,7 +10,7 @@ make install      # install selected profile; fail safely on conflicts
 make desktop      # install CLI + GUI packages (Linux explicit desktop)
 make <package>    # install a single package, e.g. make tmux
 make dry-run      # validate installation without changing HOME
-make setup        # re-run post-install: git signing, SSH permissions, shell rc injection
+make setup        # re-run post-install: SSH permissions, shell rc injection, macOS fonts
 make check        # verify required dependencies (stow, bash, ssh, git, awk)
 make test         # run isolated installation and configuration tests
 make uninstall    # remove Stow symlinks and safely clean generated files
@@ -20,7 +20,7 @@ make uninstall    # remove Stow symlinks and safely clean generated files
 
 This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a Stow module whose internal structure mirrors $HOME. For example, `tmux/.config/tmux/` → `~/.config/tmux/`.
 
-**Never edit Stow-managed files under `$HOME` directly** — modify their source files in this repo. Symlinked changes take effect immediately; run `make <module>` only for first install or link reconciliation. The setup scripts intentionally manage shell rc blocks, SSH permissions, and generated Git signing data under `$HOME`.
+**Never edit Stow-managed files under `$HOME` directly** — modify their source files in this repo. Symlinked changes take effect immediately; run `make <module>` only for first install or link reconciliation. The setup scripts intentionally manage shell rc blocks, SSH permissions, and copied macOS fonts under `$HOME`.
 
 ### Module map
 
@@ -28,7 +28,7 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 |--------|-------------|
 | `git/` | `~/.config/git/` (config and identity files) |
 | `shell/` | `~/.config/shell/` (init.sh, aliases.sh, prompt.sh, history.sh) |
-| `ssh/` | `~/.ssh/config` |
+| `ssh/` | `~/.ssh/` (`config`, `rc`) |
 | `tmux/` | `~/.config/tmux/` |
 | `kitty/` | `~/.config/kitty/` (GUI/macOS) |
 | `ghostty/` | `~/.config/ghostty/` (GUI/macOS) |
@@ -45,11 +45,17 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 ### `scripts/setup.sh` — what it does
 
 - **Shell init injection**: Appends a validated `# BEGIN ZOUZONGHUA DOTFILES … # END ZOUZONGHUA DOTFILES` block to `~/.zshrc` and `~/.bashrc` that sources `~/.config/shell/init.sh`.
-- **SSH permissions**: Enforces `700` on `~/.ssh/` and `600` on `config`/`config.local`/`*.pub`.
+- **SSH permissions**: Enforces `700` on `~/.ssh/` and `600` on `config`/`config.local`/`rc`/`*.pub`.
+- **macOS fonts**: Copies `SF-Mono-*.otf` from `Terminal.app` to `~/Library/Fonts/` when setting up `ghostty` on Darwin.
 
 ### Git identity switching
 
 `git/.config/git/config` uses `includeIf "gitdir:~/work/"` and `includeIf "gitdir:~/personal/"` for automatic identity switching.
+
+### SSH Agent forwarding (Last Login)
+
+- Local macOS clients use Bitwarden (`~/.bitwarden-ssh-agent.sock`) via `ssh/.ssh/config` and `shell/.config/shell/init.sh`.
+- Remote interactive SSH logins (`SSH_TTY` non-empty) update `~/.ssh/ssh_auth_sock` in `ssh/.ssh/rc`; `shell/.config/shell/init.sh` points remote `SSH_AUTH_SOCK` to `~/.ssh/ssh_auth_sock`.
 
 ## Git commit convention
 

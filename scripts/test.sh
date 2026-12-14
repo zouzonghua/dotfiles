@@ -137,4 +137,48 @@ run_make "$misplaced_home" uninstall
 	tmux -L "$tmux_socket" source-file "${HOME}/.config/tmux/tmux.conf"
 )
 
+# Verify SSH Agent Last Login behavior across ssh/.ssh/rc and shell/.config/shell/init.sh.
+sh -n "${repo_root}/ssh/.ssh/rc"
+agent_home="${tmp_dir}/agent-home"
+mkdir -p "${agent_home}/.ssh"
+chmod 700 "${agent_home}/.ssh"
+run_make "$agent_home" ssh
+find -L "${agent_home}/.ssh/rc" -perm 0600 -print -quit | grep -q .
+
+if command -v python3 >/dev/null 2>&1; then
+	sock_a="${tmp_dir}/agent-a.sock"
+	sock_b="${tmp_dir}/agent-b.sock"
+	sock_bw="${agent_home}/.bitwarden-ssh-agent.sock"
+	python3 -c "import socket, sys
+for p in sys.argv[1:]:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.bind(p)" "$sock_a" "$sock_b" "$sock_bw"
+
+	# Non-interactive SSH must not create or overwrite ssh_auth_sock.
+	HOME="$agent_home" SSH_TTY="" SSH_AUTH_SOCK="$sock_a" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ ! -e "${agent_home}/.ssh/ssh_auth_sock" ]]
+
+	# Interactive logins must pin ssh_auth_sock to the latest login's socket.
+	HOME="$agent_home" SSH_TTY="/dev/pts/0" SSH_AUTH_SOCK="$sock_a" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_a" ]]
+
+	HOME="$agent_home" SSH_TTY="/dev/pts/1" SSH_AUTH_SOCK="$sock_b" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_b" ]]
+
+	# Subsequent non-interactive commands must preserve the latest interactive socket.
+	HOME="$agent_home" SSH_TTY="" SSH_AUTH_SOCK="$sock_a" sh "${repo_root}/ssh/.ssh/rc" </dev/null
+	[[ "$(readlink "${agent_home}/.ssh/ssh_auth_sock")" == "$sock_b" ]]
+
+	# Shell init must select local Bitwarden vs remote fixed symlink.
+	local_sock="$(
+		HOME="$agent_home" bash -c 'unset SSH_CONNECTION SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
+	)"
+	[[ "$local_sock" == "$sock_bw" ]]
+
+	remote_sock="$(
+		HOME="$agent_home" bash -c 'export SSH_CONNECTION="1.2.3.4 1000 5.6.7.8 22"; unset SSH_AUTH_SOCK; source "$1"; printf "%s" "$SSH_AUTH_SOCK"' _ "${repo_root}/shell/.config/shell/init.sh"
+	)"
+	[[ "$remote_sock" == "${agent_home}/.ssh/ssh_auth_sock" ]]
+fi
+
 printf 'all tests passed\n'
