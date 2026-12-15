@@ -85,6 +85,10 @@ run = ['move-node-to-workspace 2']
 if.app-id = 'com.apple.dt.Xcode'
 run = ['move-node-to-workspace 2']
 
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+run = ['move-node-to-workspace 2']
+
 # Workspace 3: IM
 [[on-window-detected]]
 if.app-id = 'com.tencent.xinWeChat'
