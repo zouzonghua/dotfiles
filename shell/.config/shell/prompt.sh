@@ -27,7 +27,7 @@ prompt_git_state() {
 }
 
 prompt_git_segment_bash() {
-  local color_open color_close icon=$'\xee\x82\xa0'
+  local color_open color_close icon=$'\xef\x84\xa6'
   prompt_git_state || return
 
   if [ "$PROMPT_GIT_DIRTY" -eq 1 ]; then
@@ -41,7 +41,7 @@ prompt_git_segment_bash() {
 }
 
 prompt_git_segment_zsh() {
-  local color_open color_close icon=$'\xee\x82\xa0'
+  local color_open color_close icon=$'\xef\x84\xa6'
   prompt_git_state || return
 
   if [ "$PROMPT_GIT_DIRTY" -eq 1 ]; then
