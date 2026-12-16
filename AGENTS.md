@@ -44,7 +44,7 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 ### `scripts/setup.sh` — what it does
 
 - **Shell init injection**: Appends a validated `# BEGIN ZOUZONGHUA DOTFILES … # END ZOUZONGHUA DOTFILES` block to `~/.zshrc` and `~/.bashrc` that sources `~/.config/shell/init.sh`.
-- **SSH permissions**: Enforces `700` on `~/.ssh/` and `600` on `config`/`config.local`/`rc`/`*.pub`.
+- **SSH permissions**: Enforces `700` on `~/.ssh/` and `600` on `config`/`config.local`/`rc`.
 - **macOS fonts**: Copies `SF-Mono-*.otf` from `Terminal.app` to `~/Library/Fonts/` when setting up `ghostty` on Darwin.
 
 ### Git identity switching
