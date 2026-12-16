@@ -33,7 +33,6 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 | `kitty/` | `~/.config/kitty/` (GUI/macOS) |
 | `ghostty/` | `~/.config/ghostty/` (GUI/macOS) |
 | `aerospace/` | `~/.config/aerospace/` (macOS only) |
-| `karabiner/` | `~/.config/karabiner/karabiner.json` (macOS only) |
 | `vim/` | `~/.vimrc` |
 | `nvim/` | `~/.config/nvim/` |
 | `gemini/` | `~/.gemini/` |
