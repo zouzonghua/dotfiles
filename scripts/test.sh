@@ -227,7 +227,7 @@ mkdir -p "${space_home}/personal"
 	# attach-session fails without a TTY after creating the session; verify created windows.
 	"${repo_root}/tmux/.local/bin/tmux-space" home >/dev/null 2>&1 || true
 	windows="$(tmux list-windows -t '=home' -F '#{window_index}:#{window_name}')"
-	expected_windows="$(printf '1:lab\n2:note\n3:fin\n4:env\n5:misc')"
+	expected_windows="$(printf '1:lab\n2:note\n3:fin\n4:env\n5:aac\n6:misc')"
 	[[ "$windows" == "$expected_windows" ]]
 )
 
