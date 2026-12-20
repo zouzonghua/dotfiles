@@ -27,12 +27,11 @@ if ! tmux has-session -t "=$session" 2>/dev/null; then
             set -- lab  "${LAB_DIR:-$root}" \
                    note "${NOTE_DIR:-$root}" \
                    fin  "${FIN_DIR:-$root}" \
-                   env  "${ENV_DIR:-$root}" \
-                   aac  "${AAC_DIR:-$HOME}"
+                   env  "${ENV_DIR:-$root}"
             ;;
     esac
 
-    set -- "$@" misc "${MISC_DIR:-$HOME}"
+    set -- "$@" aac "${AAC_DIR:-$HOME}" misc "${MISC_DIR:-$HOME}"
 
     # Validate working directories before creating the session.
     (
