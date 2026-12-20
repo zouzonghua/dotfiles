@@ -12,11 +12,6 @@ else
     alias ls='ls --color=auto'
 fi
 
-# Terminal specific
-if [[ "${TERM-}" == "xterm-kitty" ]] && command -v kitty >/dev/null 2>&1; then
-    alias ssh="kitty +kitten ssh"
-fi
-
 # Upload clipboard image to remote host (macOS local only)
 if [[ "$(uname -s)" == "Darwin" && -z "${SSH_CONNECTION-}" ]]; then
     img2() (

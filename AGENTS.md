@@ -30,7 +30,6 @@ This repo uses **GNU Stow** to manage symlinks. Each top-level directory is a St
 | `shell/` | `~/.config/shell/` (init.sh, aliases.sh, prompt.sh, history.sh) |
 | `ssh/` | `~/.ssh/` (`config`, `rc`) |
 | `tmux/` | `~/.config/tmux/` |
-| `kitty/` | `~/.config/kitty/` (GUI/macOS) |
 | `ghostty/` | `~/.config/ghostty/` (GUI/macOS) |
 | `aerospace/` | `~/.config/aerospace/` (macOS only) |
 | `vim/` | `~/.vimrc` |

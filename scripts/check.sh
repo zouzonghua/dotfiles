@@ -78,7 +78,6 @@ else
 fi
 
 check_optional tmux
-check_optional kitty
 check_optional ghostty
 check_optional npx
 
