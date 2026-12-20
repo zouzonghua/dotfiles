@@ -22,7 +22,7 @@ confirm-close-surface = false
 macos-titlebar-style = hidden
 
 # Font
-font-size = 12
+font-size = 13
 font-family = SF Mono
 font-family = PingFang SC
 font-style = Regular
