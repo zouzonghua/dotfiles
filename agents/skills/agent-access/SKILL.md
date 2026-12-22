@@ -1,8 +1,6 @@
 ---
 name: agent-access
-description: Retrieve login credentials, API keys, and secrets from the user's Bitwarden vault via aac. Prefer `aac run` so secrets are injected into subprocess env vars and never printed into chat or logs.
-user-invocable: true
-metadata: {"openclaw":{"requires":{"bins":["aac"]}}}
+description: Retrieve login credentials, API keys, TOTP, and secrets from Bitwarden via aac (including saml2aws and `*.invalid` virtual domains). Prefer `aac run` so secrets stay in subprocess env vars and are never printed.
 ---
 
 Use `aac` to fetch credentials (username, password, TOTP, URI, notes) from the user's Bitwarden vault through a trusted paired device.
@@ -17,7 +15,7 @@ Use `aac` to fetch credentials (username, password, TOTP, URI, notes) from the u
 
 ```bash
 # Inject a specific field for a domain (e.g. GitHub token)
-aac run --domain github-personal.invalid --env GH_TOKEN=password -- git push origin main
+aac run --domain github.personal.invalid --env GH_TOKEN=password -- git push origin main
 
 # Inject multiple fields
 aac run --domain example.com --env DB_USER=username --env DB_PASSWORD=password -- psql
@@ -53,7 +51,7 @@ Wait for the user to approve the request on their paired AAC User Client (`liste
 When a vault item needs a disambiguated or non-web `--domain`, use **`<service>.<scope>.invalid`** (e.g. `microsoft.work.invalid`, `sops-admin.homelab.invalid`, `vaultwarden-admin.homelab.invalid`).
 
 - Use real bare domains (e.g. `github.com`) when a single account is unambiguous.
-- Existing flat names (e.g. `github-personal.invalid`) remain valid; do not rename them solely for style.
+- Existing flat names may still exist in older docs; use `<service>.<scope>.invalid` for all new items.
 
 ## Example: `saml2aws`
 
