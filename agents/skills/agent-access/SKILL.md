@@ -57,45 +57,14 @@ When a vault item needs a disambiguated or non-web `--domain`, use **`<service>.
 
 ## Example: `saml2aws`
 
-Inject IdP credentials via environment variables (`SAML2AWS_USERNAME`, `SAML2AWS_PASSWORD`) and pass `--disable-keychain` to avoid storing the IdP password locally:
-
-```bash
-aac run --domain <IDP_DOMAIN> \
-  --env SAML2AWS_USERNAME=username \
-  --env SAML2AWS_PASSWORD=password \
-  -- saml2aws login \
-    -a <ACCOUNT> \
-    --profile=<PROFILE> \
-    --disable-keychain \
-    --skip-prompt \
-    --browser-executable-path=/usr/bin/chromium
-```
-
-If the vault item also stores TOTP and the `Browser` provider is used (which ignores `SAML2AWS_MFA_TOKEN` and reads `Enter MFA code:` from stdin), note that `aac run --env VAR=totp` injects the raw `otpauth://` URI (not a 6-digit code). Generate the 6-digit code in memory (do not print it) and pipe it to `saml2aws`:
+Inject IdP credentials via `SAML2AWS_USERNAME`/`SAML2AWS_PASSWORD` with `--disable-keychain --skip-prompt`. For `Browser` provider (which ignores `SAML2AWS_MFA_TOKEN` and reads MFA from stdin), pipe `SAML2AWS_TOTP`:
 
 ```bash
 aac run --domain <IDP_DOMAIN> \
   --env SAML2AWS_USERNAME=username \
   --env SAML2AWS_PASSWORD=password \
   --env SAML2AWS_TOTP=totp \
-  -- python3 -c '
-import base64, hashlib, hmac, os, struct, subprocess, time, urllib.parse
-uri = os.environ["SAML2AWS_TOTP"]
-if uri.startswith("otpauth://"):
-    q = urllib.parse.parse_qs(urllib.parse.urlparse(uri).query)
-    secret, period, digits, algo = q["secret"][0], int(q.get("period", ["30"])[0]), int(q.get("digits", ["6"])[0]), q.get("algorithm", ["SHA1"])[0].upper()
-else:
-    secret, period, digits, algo = uri, 30, 6, "SHA1"
-rem = period - (int(time.time()) % period)
-if rem < 10: time.sleep(rem + 1)
-s = secret.strip().replace(" ", "").upper()
-key = base64.b32decode(s + "=" * (-len(s) % 8))
-h = hmac.new(key, struct.pack(">Q", int(time.time()) // period), getattr(hashlib, algo.lower())).digest()
-o = h[-1] & 0x0F
-code = str((struct.unpack(">I", h[o:o+4])[0] & 0x7FFFFFFF) % (10 ** digits)).zfill(digits)
-env = {k: v for k, v in os.environ.items() if k != "SAML2AWS_TOTP"}
-raise SystemExit(subprocess.run(["saml2aws", "login", "-a", "<ACCOUNT>", "--profile=<PROFILE>", "--disable-keychain", "--skip-prompt", "--browser-executable-path=/usr/bin/chromium"], input=(code + "\n").encode(), env=env).returncode)
-'
+  -- sh -c 'printf "%s\n" "$SAML2AWS_TOTP" | saml2aws login -a <ACCOUNT> --profile=<PROFILE> --disable-keychain --skip-prompt --browser-executable-path=/usr/bin/chromium'
 ```
 
-Never print `$SAML2AWS_PASSWORD`, `$SAML2AWS_TOTP`, or the generated code.
+Unpatched upstream `aac 0.11.0` returns `otpauth://` instead of a 6-digit code (`bitwarden/agent-access#170`). Omit `SAML2AWS_TOTP` and the pipe to enter MFA manually. Never print secret env vars.
